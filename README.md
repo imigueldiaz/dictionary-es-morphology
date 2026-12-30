@@ -5,9 +5,9 @@ Diccionario Hunspell de español de España (`es_ES`) con información para el a
 Parte de [rla-es](https://github.com/sbosio/rla-es) v2.9, corrige siete adverbios mal escritos y añade la categoría gramatical (`po:`) a cada entrada según la lista de palabras de la que sale.
 
 ```text
-casas        st:casa po:sustantivo    st:casar po:verbo
-rápidamente  st:rápidamente po:adverbio
-tuvo         st:tener po:verbo
+casas        st:casa po:NOUN    st:casar po:VERB
+rápidamente  st:rápidamente po:ADV
+tuvo         st:tener po:VERB
 ```
 
 ## Paquetes
@@ -21,7 +21,21 @@ LibreOffice no muestra el análisis: la categoría la aprovechan los programas q
 
 ## Categorías
 
-`sustantivo`, `adjetivo`, `verbo`, `adverbio`, `toponimo`, `nombre_propio`, `abreviatura`, `participio`, `interjeccion`, `conjuncion`, `preposicion`, `pronombre`, `onomatopeya`, `articulo`, `contraccion`.
+Son las etiquetas universales ([UPOS](https://universaldependencies.org/u/pos/)) de Universal Dependencies:
+
+| `po:` | Listas de rla-es |
+| --- | --- |
+| `NOUN` | nombres comunes, ambiguos, masculinos y femeninos |
+| `PROPN` | nombres propios y siglas, topónimos |
+| `ADJ` | adjetivos |
+| `ADV` | adverbios |
+| `VERB` | verbos, conjugaciones y participios irregulares |
+| `DET` | artículos |
+| `PRON` | pronombres |
+| `ADP` | preposiciones |
+| `CCONJ` | conjunciones coordinantes (`y`, `o`, `ni`, `pero`…) |
+| `SCONJ` | las demás conjunciones de la lista |
+| `INTJ` | interjecciones y onomatopeyas |
 
 Una entrada que está en varias listas lleva varias categorías.
 
@@ -30,7 +44,8 @@ Una entrada que está en varias listas lleva varias categorías.
 - No hay género, número, persona ni tiempo.
 - Las formas irregulares que figuran como entrada suelta no devuelven el infinitivo (`fuimos` da `st:fuimos`).
 - Se quedan sin etiqueta las listas que mezclan categorías: expresiones, frases, locuciones, nombres compuestos y aumentativos y diminutivos.
-- `nombre_propio` solo cubre las siglas y nombres propios de su lista; otros pueden salir como `toponimo` o sin etiqueta.
+- Tampoco la llevan las contracciones (`al`, `del`), que en Universal Dependencies son dos palabras, ni las abreviaturas, que toman la categoría de la palabra entera.
+- `PROPN` solo cubre los topónimos y las siglas y nombres propios de su lista; otros nombres propios pueden quedar sin etiqueta.
 
 ## Generar
 

@@ -7,25 +7,24 @@ const { version, author, homepage } = require("../package.json");
 const DIST = path.join(__dirname, "..", "dist");
 const NOMBRE = `${LOCALE}-morfologico-${version}`;
 
-// Lista de rla-es -> categoría. Expresiones, Frases, Locuciones, NombresCompuestos y
-// AumentativosDiminutivos mezclan categorías: se quedan sin etiqueta antes que mal etiquetadas
+// Lista de rla-es -> categoría universal (UPOS de Universal Dependencies). Sin etiqueta antes que mal
+// etiquetadas: Expresiones, Frases, Locuciones, NombresCompuestos y AumentativosDiminutivos mezclan
+// categorías, y para UD las Contracciones son dos palabras y las Abreviaturas toman la de la palabra entera
 const CATEGORIAS = [
-    [/^Nombres(Comunes|Ambiguos|Femeninos|Masculinos|MasculinosFemeninos)$/, "sustantivo"],
-    [/^NombresPropiosSiglas$/, "nombre_propio"],
-    [/^toponimos-/, "toponimo"],
-    [/^Adjetivos$/, "adjetivo"],
-    [/^Adverbios$/, "adverbio"],
-    [/^(Verbos|ConjugacionesIrregulares$)/, "verbo"],
-    [/^ParticipiosIrregulares$/, "participio"],
-    [/^Articulos$/, "articulo"],
-    [/^Pronombres$/, "pronombre"],
-    [/^Preposiciones$/, "preposicion"],
-    [/^Conjunciones$/, "conjuncion"],
-    [/^Contracciones$/, "contraccion"],
-    [/^Interjecciones$/, "interjeccion"],
-    [/^Onomatopeyas$/, "onomatopeya"],
-    [/^Abreviaturas$/, "abreviatura"],
+    [/^Nombres(Comunes|Ambiguos|Femeninos|Masculinos|MasculinosFemeninos)$/, "NOUN"],
+    [/^(NombresPropiosSiglas$|toponimos-)/, "PROPN"],
+    [/^Adjetivos$/, "ADJ"],
+    [/^Adverbios$/, "ADV"],
+    [/^(Verbos|ConjugacionesIrregulares$|ParticipiosIrregulares$)/, "VERB"],
+    [/^Articulos$/, "DET"],
+    [/^Pronombres$/, "PRON"],
+    [/^Preposiciones$/, "ADP"],
+    [/^Conjunciones$/, "CONJ"],
+    [/^(Interjecciones|Onomatopeyas)$/, "INTJ"],
 ];
+
+// UD separa las conjunciones en CCONJ (estas) y SCONJ (el resto de la lista)
+const COORDINANTES = new Set("y e et ni nin ne nen o ó u pero empero mas sino".split(" "));
 
 // Lo mismo que hace rla-es al juntar las listas: fuera comentarios y espacios sobrantes
 const limpiar = (linea) => linea.replace(/^#.*|[ \t]+#.*/, "").replace(/ {2,}/g, " ").trim();
@@ -37,7 +36,8 @@ const etiquetar = (dic, listas) => {
         const categoria = CATEGORIAS.find(([patron]) => patron.test(nombre))?.[1];
         if (!categoria) continue;
         for (const entrada of texto.split("\n").map(limpiar).filter(Boolean)) {
-            etiquetas.set(entrada, (etiquetas.get(entrada) ?? new Set()).add(categoria));
+            const upos = categoria !== "CONJ" ? categoria : COORDINANTES.has(entrada) ? "CCONJ" : "SCONJ";
+            etiquetas.set(entrada, (etiquetas.get(entrada) ?? new Set()).add(upos));
         }
     }
     const [total, ...entradas] = dic.split("\n").map((linea) => linea.trim()).filter(Boolean);
@@ -55,7 +55,8 @@ Obra derivada de rla-es ${TAG} (https://github.com/sbosio/rla-es), iniciado por 
 Bosio y mantenido por sus colaboradores. Cambios sobre el original:
 
 - Se corrigen siete adverbios mal escritos.
-- Se añade la categoría gramatical (po:) a las entradas según su lista de origen.
+- Se añade la categoría gramatical (po:) a las entradas según su lista de origen, con las
+  etiquetas universales (UPOS) de Universal Dependencies.
 
 Se distribuye, como el original, bajo GPL 3 o posterior, LGPL 3 o posterior o
 MPL 1.1 o posterior, a su elección. Ver LICENSE.md y la carpeta LICENSE.

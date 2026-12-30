@@ -20,10 +20,12 @@ BIEN = ("casas niñas leones felices comieron cantábamos fuimos anduve satisfic
 MAL = "casass leónes felizes andé satisfací escribido haiga conducí madrid rapidamente atravez".split()
 # Datos que el análisis de cada palabra debe traer
 ANALISIS = {
-    "casas": "po:sustantivo",
-    "rápidamente": "po:adverbio",
-    "fuimos": "po:verbo",
-    "Zaragoza": "po:toponimo",
+    "casas": "po:NOUN",
+    "rápidamente": "po:ADV",
+    "fuimos": "po:VERB",
+    "Zaragoza": "po:PROPN",
+    "pero": "po:CCONJ",
+    "porque": "po:SCONJ",
     "cantábamos": "st:cantar",
 }
 

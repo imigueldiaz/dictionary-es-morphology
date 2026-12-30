@@ -14,10 +14,12 @@ test("etiquetar: una po: por categoría, línea a línea, y sin etiqueta si la l
         ["VerbosIrregulares", "vino\n"],
         ["toponimos-provincias", "Araba \n"],
         ["Locuciones", "juntillas # en la loc. adv.\n"],
+        ["Conjunciones", "pero\nporque\n"],
     ];
     assert.equal(
-        etiquetar("5\nalto/S\nvino/S\nvino\nAraba \njuntillas\n", listas),
-        "5\nalto/S\tpo:adjetivo po:sustantivo\nvino/S\tpo:sustantivo\nvino\tpo:verbo\nAraba\tpo:toponimo\njuntillas\n"
+        etiquetar("7\nalto/S\nvino/S\nvino\nAraba \njuntillas\npero\nporque\n", listas),
+        "7\nalto/S\tpo:ADJ po:NOUN\nvino/S\tpo:NOUN\nvino\tpo:VERB\nAraba\tpo:PROPN\njuntillas\n" +
+            "pero\tpo:CCONJ\nporque\tpo:SCONJ\n"
     );
 });
 
@@ -46,5 +48,5 @@ test("empaquetar: el zip lleva el diccionario y el oxt además la extensión", a
         nombres(abrir("oxt")),
         [...comunes, "META-INF/manifest.xml", "description.xml", "dictionaries.xcu"].sort()
     );
-    assert.equal(abrir("oxt").readAsText("es_ES.dic"), "1\ncasa/S\tpo:sustantivo\n");
+    assert.equal(abrir("oxt").readAsText("es_ES.dic"), "1\ncasa/S\tpo:NOUN\n");
 });
