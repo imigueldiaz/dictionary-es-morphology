@@ -79,11 +79,16 @@ const flexionar = (entrada, listas) => {
     return `${palabra}/${propias}${base}${NECESITA_AFIJO}`;
 };
 
-// Persona, tiempo y modo solo en verbos regulares, indicativo presente y pretérito. Clave: bandera,
-// afijo y clase del infinitivo (ar, er, ir, o aei para [aei]r).
+// Persona, número, tiempo y modo solo en verbos regulares. Clave: bandera, afijo y clase del infinitivo
+// (ar, er, ir, o aei para [aei]r). Sin etiqueta: 1.ª y 3.ª del singular de imperfecto, condicional y
+// subjuntivo (comparten forma), subjuntivo imperfecto, imperativo y formas con cambio ortográfico.
 // shortcut: "canta" es también imperativo 2.ª persona, y "cantamos" (pres. y pret. de -ar) comparte forma: se etiqueta el presente.
 const pres = (persona, numero) => ` is:Person=${persona} is:Number=${numero} is:Tense=Pres is:Mood=Ind`;
 const pret = (persona, numero) => ` is:Person=${persona} is:Number=${numero} is:Tense=Past is:Mood=Ind`;
+const imp = (persona, numero) => ` is:Person=${persona} is:Number=${numero} is:Tense=Past is:Aspect=Imp is:Mood=Ind`;
+const fut = (persona, numero) => ` is:Person=${persona} is:Number=${numero} is:Tense=Fut is:Mood=Ind`;
+const cnd = (persona, numero) => ` is:Person=${persona} is:Number=${numero} is:Mood=Cnd`;
+const sub = (persona, numero) => ` is:Person=${persona} is:Number=${numero} is:Tense=Pres is:Mood=Sub`;
 const VERBALES = {
     "R áis ar": pres(2, "Plur"), "E s ae": pres(2, "Sing"), "E 0 ae": pres(3, "Sing"), "E n ae": pres(3, "Plur"),
     "R mos aei": pres(1, "Plur"), "R éis er": pres(2, "Plur"), "R ís ir": pres(2, "Plur"),
@@ -97,6 +102,15 @@ const VERBALES = {
     "R í er": pret(1, "Sing"), "R í ir": pret(1, "Sing"), "R iste er": pret(2, "Sing"), "R íste er": pret(2, "Sing"),
     "R ió er": pret(3, "Sing"), "R yó er": pret(3, "Sing"), "R imos er": pret(1, "Plur"), "R ímos er": pret(1, "Plur"),
     "R isteis er": pret(2, "Plur"), "R ísteis er": pret(2, "Plur"), "R ieron er": pret(3, "Plur"), "R yeron er": pret(3, "Plur"),
+    "R bas ar": imp(2, "Sing"), "R ábamos ar": imp(1, "Plur"), "R abais ar": imp(2, "Plur"), "R ban ar": imp(3, "Plur"),
+    "R ías er": imp(2, "Sing"), "R íamos er": imp(1, "Plur"), "R íais er": imp(2, "Plur"), "R ían er": imp(3, "Plur"),
+    "R ías ir": imp(2, "Sing"), "R íamos ir": imp(1, "Plur"), "R íais ir": imp(2, "Plur"), "R ían ir": imp(3, "Plur"),
+    "R é aei": fut(1, "Sing"), "R ás aei": fut(2, "Sing"), "R á aei": fut(3, "Sing"),
+    "R emos aei": fut(1, "Plur"), "R éis aei": fut(2, "Plur"), "R án aei": fut(3, "Plur"),
+    "R ías aei": cnd(2, "Sing"), "R íamos aei": cnd(1, "Plur"), "R íais aei": cnd(2, "Plur"), "R ían aei": cnd(3, "Plur"),
+    "E es ar": sub(2, "Sing"), "E en ar": sub(3, "Plur"), "R emos ar": sub(1, "Plur"), "R éis ar": sub(2, "Plur"),
+    "E as er": sub(2, "Sing"), "E amos er": sub(1, "Plur"), "E áis er": sub(2, "Plur"), "E an er": sub(3, "Plur"),
+    "E as ir": sub(2, "Sing"), "E amos ir": sub(1, "Plur"), "E áis ir": sub(2, "Plur"), "E an ir": sub(3, "Plur"),
 };
 const claseDe = (condicion) => ({ "[aei]r": "aei", "[ae]r": "ae" })[condicion] ?? condicion.slice(-2);
 
@@ -165,8 +179,10 @@ Bosio y mantenido por sus colaboradores. Cambios sobre el original:
   etiquetas universales (UPOS) de Universal Dependencies.
 - Se añaden género, número y participio (is:Gender, is:Number, is:VerbForm) donde las listas
   lo permiten, con una tabla de correcciones. Para ello cambian reglas y banderas del .aff.
-- Se añaden persona, número, tiempo y modo (is:Person, is:Number, is:Tense, is:Mood) al
-  presente y pretérito indicativo de los verbos regulares.
+- Se añaden persona, número, tiempo y modo (is:Person, is:Number, is:Tense, is:Mood) a los
+  verbos regulares: presente, pretérito, imperfecto, futuro y condicional de indicativo, y
+  presente de subjuntivo. El imperfecto lleva además is:Aspect=Imp. Las formas que comparten
+  sufijo entre personas (p. ej. cantaba, cantaría, cante) no se etiquetan.
 
 Se distribuye, como el original, bajo GPL 3 o posterior, LGPL 3 o posterior o
 MPL 1.1 o posterior, a su elección. Ver LICENSE.md y la carpeta LICENSE.

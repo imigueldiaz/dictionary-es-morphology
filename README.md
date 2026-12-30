@@ -2,7 +2,7 @@
 
 Diccionario Hunspell de español de España (`es_ES`) con información para el análisis morfológico.
 
-Parte de [rla-es](https://github.com/sbosio/rla-es) v2.9, corrige siete adverbios mal escritos y añade la categoría gramatical (`po:`) a cada entrada según la lista de palabras de la que sale, el género y el número a nombres y adjetivos, y la persona, el número, el tiempo y el modo a los verbos regulares.
+Parte de [rla-es](https://github.com/sbosio/rla-es) v2.9, corrige siete adverbios mal escritos y añade la categoría gramatical (`po:`) a cada entrada según la lista de palabras de la que sale, el género y el número a nombres y adjetivos, y la persona, el número, el tiempo y el modo a los verbos regulares (indicativo presente, pretérito, imperfecto, futuro y condicional, y subjuntivo presente).
 
 ```text
 casas        st:casa po:NOUN is:Gender=Fem is:Number=Plur    st:casar po:VERB
@@ -56,20 +56,23 @@ Los rasgos van en las reglas del `.aff`, así que el paquete cambia las banderas
 
 ## Persona, tiempo y modo
 
-Solo en verbos regulares, en el presente y el pretérito del indicativo. Van en las reglas de conjugación del `.aff`, como el género:
+Solo en verbos regulares. Van en las reglas de conjugación del `.aff`, como el género:
 
 | Campos | Ejemplo |
 | --- | --- |
 | `is:Person=1`, `2`, `3` y `is:Number=Sing`, `Plur` | `cantas`: `is:Person=2 is:Number=Sing` |
-| `is:Tense=Pres`, `is:Tense=Past` | `cantamos` (presente), `cantó` (pretérito) |
-| `is:Mood=Ind` | todas las formas etiquetadas |
+| `is:Tense=Pres`, `is:Tense=Past`, `is:Tense=Fut` | `cantamos` (presente), `cantó` (pretérito), `cantaré` (futuro) |
+| `is:Aspect=Imp` (solo imperfecto) | `cantábamos` |
+| `is:Mood=Ind`, `is:Mood=Sub`, `is:Mood=Cnd` | `cantamos` (indicativo), `cantemos` (subjuntivo), `cantaríamos` (condicional, sin `is:Tense`) |
 
-Las formas de subjuntivo (`cantaras`), de futuro y condicional (`cantaré`) y de imperativo no llevan estos campos.
+Se etiquetan el presente, el pretérito, el imperfecto, el futuro y el condicional de indicativo, y el presente de subjuntivo. Las formas que comparten sufijo entre personas no llevan estos campos: `cantaba`, `cantaría` y `cante` (1.ª y 3.ª del singular); el imperfecto de subjuntivo (`cantara`, `cantase`) y el imperativo tampoco.
 
 ## Límites
 
-- Persona, tiempo y modo solo en verbos regulares, indicativo presente y pretérito. Sin subjuntivo, imperativo, futuro ni condicional, y sin verbos irregulares.
+- Persona, tiempo y modo solo en verbos regulares. Sin verbos irregulares, imperfecto de subjuntivo, imperativo, ni formas con cambio ortográfico (`busqué`, `busque`, `venza`).
 - Las formas que coinciden con otra persona o modo, como `canta` (imperativo), siguen el presente.
+- Las formas de 1.ª y 3.ª del singular del imperfecto, el condicional y el subjuntivo no se etiquetan, porque la misma forma sirve para ambas.
+- El imperfecto lleva `is:Aspect=Imp`, pero el pretérito no lleva `is:Aspect=Perf`.
 - No todos los nombres y adjetivos tienen género: queda vacío si vale para los dos (`artista`), si las listas se contradicen o si no lo dicen. `CORRECCIONES` solo cubre las palabras revisadas.
 - Las formas irregulares que figuran como entrada suelta no devuelven el infinitivo (`fuimos` da `st:fuimos`).
 - Se quedan sin etiqueta las listas que mezclan categorías: expresiones, frases, locuciones, nombres compuestos y aumentativos y diminutivos.

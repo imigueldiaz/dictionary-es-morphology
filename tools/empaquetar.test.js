@@ -66,9 +66,11 @@ test("marcarAff: rasgos en G, D y S, plurales con género y sufijos vacíos", ()
     assert.throws(() => marcarAff(`${aff}SFX ③ Y 0\n`), /bandera/);
 });
 
-test("marcarAff: persona, tiempo y modo solo en presente y pretérito indicativo de verbos regulares", () => {
+test("marcarAff: persona, número, tiempo y modo solo en verbos regulares, con formas ambiguas sin etiqueta", () => {
     const aff = "SET UTF-8\nFLAG UTF-8\nSFX R Y 3\nSFX R ar áis ar\nSFX R ar é [^cguz]ar\nSFX R ar ó ar\n" +
-        "SFX E Y 5\nSFX E ar o ar\nSFX E ar e ar\nSFX E r s [ae]r\nSFX E r 0 [ae]r\nSFX R 0 as ar\n";
+        "SFX E Y 5\nSFX E ar o ar\nSFX E ar e ar\nSFX E r s [ae]r\nSFX E r 0 [ae]r\nSFX R 0 as ar\n" +
+        "SFX R r ba ar\nSFX R r bas ar\nSFX R er ías er\nSFX R er ía er\nSFX R 0 é [aei]r\nSFX R 0 ía [aei]r\n" +
+        "SFX R 0 ías [aei]r\nSFX E ar en [^cguz]ar\nSFX E er amos [^cg]er\nSFX E er a [^cg]er\nSFX R ar emos [^cguz]ar\n";
     const lineas = marcarAff(aff).split("\n");
     for (const esperada of [
         "SFX R ar áis ar is:Person=2 is:Number=Plur is:Tense=Pres is:Mood=Ind",
@@ -77,8 +79,19 @@ test("marcarAff: persona, tiempo y modo solo en presente y pretérito indicativo
         "SFX E ar o ar is:Person=1 is:Number=Sing is:Tense=Pres is:Mood=Ind",
         "SFX E r s [ae]r is:Person=2 is:Number=Sing is:Tense=Pres is:Mood=Ind",
         "SFX E r 0 [ae]r is:Person=3 is:Number=Sing is:Tense=Pres is:Mood=Ind",
+        "SFX R r bas ar is:Person=2 is:Number=Sing is:Tense=Past is:Aspect=Imp is:Mood=Ind",
+        "SFX R er ías er is:Person=2 is:Number=Sing is:Tense=Past is:Aspect=Imp is:Mood=Ind",
+        "SFX R 0 é [aei]r is:Person=1 is:Number=Sing is:Tense=Fut is:Mood=Ind",
+        "SFX R 0 ías [aei]r is:Person=2 is:Number=Sing is:Mood=Cnd",
+        "SFX E ar en [^cguz]ar is:Person=3 is:Number=Plur is:Tense=Pres is:Mood=Sub",
+        "SFX E er amos [^cg]er is:Person=1 is:Number=Plur is:Tense=Pres is:Mood=Sub",
+        "SFX R ar emos [^cguz]ar is:Person=1 is:Number=Plur is:Tense=Pres is:Mood=Sub",
         "SFX E ar e ar",
         "SFX R 0 as ar",
+        "SFX R r ba ar",
+        "SFX R er ía er",
+        "SFX R 0 ía [aei]r",
+        "SFX E er a [^cg]er",
     ]) {
         assert.ok(lineas.includes(esperada), esperada);
     }
