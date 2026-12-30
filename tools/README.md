@@ -127,7 +127,7 @@ PowerShell 7, en la raíz del repositorio:
 yarn build
 ```
 
-Equivale a `node tools/addmorph.js && node tools/empaquetar.js`. Primero descarga y extrae las fuentes en `tools/work`, que borra antes. Después genera `dist/es_ES-morfologico-0.1.0.zip` y `dist/es_ES-morfologico-0.1.0.oxt`. Necesita internet en el primer paso.
+Equivale a `node tools/addmorph.js && node tools/empaquetar.js`. Primero descarga y extrae las fuentes en `tools/work`, que borra antes. Después genera `dist/es_ES-morfologico-0.2.0.zip` y `dist/es_ES-morfologico-0.2.0.oxt`. Necesita internet en el primer paso.
 
 Para repetir solo el empaquetado sin volver a descargar, basta con ejecutar `node tools/empaquetar.js` (PowerShell 7). Necesita que `tools/work` exista.
 
@@ -146,7 +146,7 @@ Equivale a `node --test`, que busca los `*.test.js` del proyecto. Son diez prueb
 WSL Debian, en la raíz del repositorio (`cd /mnt/c/Users/imigu/OneDrive/Documentos/Proyectos/dictionary-es-morphology`):
 
 ```bash
-python3 -I tools/pruebas_hunspell.py tools/work dist/es_ES-morfologico-0.1.0.zip
+python3 -I tools/pruebas_hunspell.py tools/work dist/es_ES-morfologico-0.2.0.zip
 ```
 
 Requiere `libhunspell-1.7-0` instalado. Un resultado correcto termina con `fallos: 0`.

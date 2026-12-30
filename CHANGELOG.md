@@ -1,6 +1,6 @@
 # Cambios
 
-## Sin publicar
+## 0.2.0
 
 - Persona, número, tiempo y modo (`is:Person`, `is:Number`, `is:Tense`, `is:Mood`) en el presente y el pretérito indicativo de verbos regulares.
 - Persona, número, tiempo y modo también en el imperfecto, el futuro y el condicional de indicativo, y en el presente de subjuntivo. El imperfecto lleva `is:Aspect=Imp`. Las formas compartidas entre 1.ª y 3.ª del singular no se etiquetan.

@@ -92,7 +92,7 @@ yarn test
 Las pruebas del paquete generado necesitan Python 3 y `libhunspell-1.7` (Linux o WSL):
 
 ```sh
-python3 -I tools/pruebas_hunspell.py tools/work dist/es_ES-morfologico-0.1.0.zip
+python3 -I tools/pruebas_hunspell.py tools/work dist/es_ES-morfologico-0.2.0.zip
 ```
 
 Para publicar una versión: pon el número en `package.json`, anótala en `CHANGELOG.md` y sube la etiqueta `v<versión>`. GitHub Actions genera los paquetes, los prueba y crea la release.

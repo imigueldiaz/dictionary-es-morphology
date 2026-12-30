@@ -1,6 +1,6 @@
 {
     "name": "dictionary-es-morphology",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "description": "EL objetivo es intentar crear un nuevo diccionario Hunspell español añadiendo la información para análisis morfológico.",
     "main": "./tools/addmorph.js",
     "scripts": {
