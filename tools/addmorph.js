@@ -28,6 +28,15 @@ const extraerListas = (zip, destino) => {
     if (carpetas.size < 6) throw new Error(`Faltan listas de palabras en ${TAG}.zip`);
 };
 
+// La triple licencia del diccionario; la LGPL 2.1 es del tesauro, que no se distribuye
+const extraerLicencias = (zip, destino) => {
+    for (const nombre of ["LICENSE.md", "LICENSE/GPLv3.txt", "LICENSE/LGPLv3.txt", "LICENSE/MPL-1.1.txt"]) {
+        const entrada = zip.getEntry(`rla-es-${TAG.slice(1)}/${nombre}`);
+        if (!entrada) throw new Error(`Falta ${nombre} en ${TAG}.zip`);
+        zip.extractEntryTo(entrada, path.join(destino, path.dirname(nombre)), false, true);
+    }
+};
+
 // Faltas que rla-es v2.9 trae en noRAE/Adverbios.txt. "" = la forma correcta ya está, se borra
 const CORRECCIONES = new Map([
     ["caústicamente", "cáusticamente"],
@@ -80,6 +89,8 @@ const descargarFuentes = async() => {
         `afijos-${LOCALE}.txt`
     );
 
+    extraerLicencias(zip, path.join(WORK, "licencias"));
+
     await fs.unlink(path.join(WORK, `${LOCALE}.oxt`));
     await fs.unlink(path.join(WORK, `${TAG}.zip`));
 };
@@ -89,4 +100,4 @@ if (require.main === module) {
     descargarFuentes();
 }
 
-module.exports = { extraerListas, corregirDic, corregirLista };
+module.exports = { WORK, LOCALE, TAG, extraerListas, extraerLicencias, corregirDic, corregirLista };

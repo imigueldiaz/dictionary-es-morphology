@@ -4,6 +4,7 @@
     "description": "EL objetivo es intentar crear un nuevo diccionario Hunspell español añadiendo la información para análisis morfológico.",
     "main": "./tools/addmorph.js",
     "scripts": {
+        "build": "node tools/addmorph.js && node tools/empaquetar.js",
         "test": "node --test"
     },
     "repository": {

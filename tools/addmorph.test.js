@@ -4,7 +4,22 @@ const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const Zip = require("adm-zip");
-const { extraerListas, corregirDic, corregirLista } = require("./addmorph");
+const { extraerListas, extraerLicencias, corregirDic, corregirLista } = require("./addmorph");
+
+test("extraerLicencias: conserva la subcarpeta y falla si falta alguna", async (t) => {
+    const dir = await fs.mkdtemp(path.join(os.tmpdir(), "licencias-"));
+    t.after(() => fs.rm(dir, { recursive: true, force: true }));
+
+    const zip = new Zip();
+    for (const nombre of ["LICENSE.md", "LICENSE/GPLv3.txt", "LICENSE/LGPLv3.txt", "LICENSE/MPL-1.1.txt"]) {
+        zip.addFile(`rla-es-2.9/${nombre}`, Buffer.from(nombre));
+    }
+    extraerLicencias(new Zip(zip.toBuffer()), dir);
+
+    assert.equal(await fs.readFile(path.join(dir, "LICENSE.md"), "utf8"), "LICENSE.md");
+    assert.equal(await fs.readFile(path.join(dir, "LICENSE", "MPL-1.1.txt"), "utf8"), "LICENSE/MPL-1.1.txt");
+    assert.throws(() => extraerLicencias(new Zip(), dir), /Falta LICENSE\.md/);
+});
 
 test("corregirLista: corrige sin tocar cabecera ni líneas en blanco", () => {
     assert.equal(
