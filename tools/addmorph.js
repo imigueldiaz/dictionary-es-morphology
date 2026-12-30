@@ -3,7 +3,7 @@ const fs = require("fs").promises;
 const path = require("path");
 const Zip = require("adm-zip");
 const REPOSITORY = "https://github.com/sbosio/rla-es";
-const TAG = "v2.6";
+const TAG = "v2.9";
 const LOCALE = "es_ES";
 // Junto al script, no en la carpeta desde la que se lanza: se borra al empezar
 const WORK = path.join(__dirname, "work");
@@ -12,6 +12,20 @@ const SRCROOT = `rla-es-${TAG.slice(1)}/ortografia`;
 
 const URLOXT = `${REPOSITORY}/releases/download/${TAG}/${LOCALE}.oxt`;
 const URLSRC = `${REPOSITORY}/archive/refs/tags/${TAG}.zip`;
+
+// Las generales van a `destino` y las de LOCALE a `destino/LOCALE`: comparten nombres
+const extraerListas = (zip, destino) => {
+    const lista = new RegExp(`^${SRCROOT}/palabras/RAE/(l10n/${LOCALE}/)?[^/]+\\.txt$`);
+    const carpetas = new Set();
+    for (const entrada of zip.getEntries()) {
+        const encaja = entrada.entryName.match(lista);
+        if (!encaja) continue;
+        const carpeta = encaja[1] ? path.join(destino, LOCALE) : destino;
+        zip.extractEntryTo(entrada, carpeta, false, true);
+        carpetas.add(carpeta);
+    }
+    if (carpetas.size < 2) throw new Error(`Faltan listas de palabras en ${TAG}.zip`);
+};
 
 const descargarFuentes = async() => {
     await fs.rm(WORK, { recursive: true, force: true });
@@ -25,12 +39,7 @@ const descargarFuentes = async() => {
     zip.extractEntryTo(`${LOCALE}.dic`, WORK, true, true);
 
     zip = new Zip(path.join(WORK, `${TAG}.zip`));
-    zip.extractEntryTo(
-        `${SRCROOT}/palabras/RAE/l10n/${LOCALE}/`,
-        path.join(WORK, "palabras"),
-        false,
-        true
-    );
+    extraerListas(zip, path.join(WORK, "palabras"));
 
     zip.extractEntryTo(
         `${SRCROOT}/afijos/l10n/${LOCALE}/afijos.txt`,
@@ -44,6 +53,10 @@ const descargarFuentes = async() => {
     await fs.unlink(path.join(WORK, `${LOCALE}.oxt`));
     await fs.unlink(path.join(WORK, `${TAG}.zip`));
 };
-console.log("Descargando las fuentes y descomprimiendo ficheros necesarios...");
 
-descargarFuentes();
+if (require.main === module) {
+    console.log("Descargando las fuentes y descomprimiendo ficheros necesarios...");
+    descargarFuentes();
+}
+
+module.exports = { extraerListas };
