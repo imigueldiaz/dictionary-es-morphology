@@ -16,7 +16,8 @@ h.Hunspell_free_list.argtypes = [P, LISTA, ctypes.c_int]
 
 # Formas flexionadas que deben aceptarse y que deben rechazarse
 BIEN = ("casas niñas leones felices comieron cantábamos fuimos anduve satisfice roto escrito "
-        "dímelo dándoselo rápidamente Madrid Zaragoza España").split()
+        "dímelo dándoselo rápidamente Madrid Zaragoza España canto cantamos canté cantaste cantó cantaron "
+        "comí comiste vivió vivís").split()
 MAL = "casass leónes felizes andé satisfací escribido haiga conducí madrid rapidamente atravez".split()
 # Datos que el análisis de cada palabra debe traer
 ANALISIS = {
@@ -37,6 +38,21 @@ ANALISIS = {
     "pero": "po:CCONJ",
     "porque": "po:SCONJ",
     "cantábamos": "st:cantar",
+    "canto": "is:Person=1 is:Number=Sing is:Tense=Pres is:Mood=Ind",
+    "cantas": "is:Person=2 is:Number=Sing is:Tense=Pres is:Mood=Ind",
+    "canta": "is:Person=3 is:Number=Sing is:Tense=Pres is:Mood=Ind",
+    "cantamos": "is:Person=1 is:Number=Plur is:Tense=Pres is:Mood=Ind",
+    "cantáis": "is:Person=2 is:Number=Plur is:Tense=Pres is:Mood=Ind",
+    "cantan": "is:Person=3 is:Number=Plur is:Tense=Pres is:Mood=Ind",
+    "canté": "is:Person=1 is:Number=Sing is:Tense=Past is:Mood=Ind",
+    "cantaste": "is:Person=2 is:Number=Sing is:Tense=Past is:Mood=Ind",
+    "cantó": "is:Person=3 is:Number=Sing is:Tense=Past is:Mood=Ind",
+    "cantasteis": "is:Person=2 is:Number=Plur is:Tense=Past is:Mood=Ind",
+    "cantaron": "is:Person=3 is:Number=Plur is:Tense=Past is:Mood=Ind",
+    "comí": "is:Person=1 is:Number=Sing is:Tense=Past is:Mood=Ind",
+    "comiste": "is:Person=2 is:Number=Sing is:Tense=Past is:Mood=Ind",
+    "vivió": "is:Person=3 is:Number=Sing is:Tense=Past is:Mood=Ind",
+    "vivís": "is:Person=2 is:Number=Plur is:Tense=Pres is:Mood=Ind",
 }
 
 

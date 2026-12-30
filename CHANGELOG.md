@@ -1,5 +1,9 @@
 # Cambios
 
+## Sin publicar
+
+- Persona, número, tiempo y modo (`is:Person`, `is:Number`, `is:Tense`, `is:Mood`) en el presente y el pretérito indicativo de verbos regulares.
+
 ## 0.1.0
 
 Primera versión, a partir de rla-es v2.9.

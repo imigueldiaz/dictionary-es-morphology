@@ -2,7 +2,7 @@
 
 Diccionario Hunspell de español de España (`es_ES`) con información para el análisis morfológico.
 
-Parte de [rla-es](https://github.com/sbosio/rla-es) v2.9, corrige siete adverbios mal escritos y añade la categoría gramatical (`po:`) a cada entrada según la lista de palabras de la que sale, y el género y el número a nombres y adjetivos.
+Parte de [rla-es](https://github.com/sbosio/rla-es) v2.9, corrige siete adverbios mal escritos y añade la categoría gramatical (`po:`) a cada entrada según la lista de palabras de la que sale, el género y el número a nombres y adjetivos, y la persona, el número, el tiempo y el modo a los verbos regulares.
 
 ```text
 casas        st:casa po:NOUN is:Gender=Fem is:Number=Plur    st:casar po:VERB
@@ -54,9 +54,22 @@ El género sale de las listas de femeninos y masculinos y de las reglas de femen
 
 Los rasgos van en las reglas del `.aff`, así que el paquete cambia las banderas de esas entradas: usa siempre `es_ES.aff` y `es_ES.dic` juntos. Las palabras que se aceptan son las mismas.
 
+## Persona, tiempo y modo
+
+Solo en verbos regulares, en el presente y el pretérito del indicativo. Van en las reglas de conjugación del `.aff`, como el género:
+
+| Campos | Ejemplo |
+| --- | --- |
+| `is:Person=1`, `2`, `3` y `is:Number=Sing`, `Plur` | `cantas`: `is:Person=2 is:Number=Sing` |
+| `is:Tense=Pres`, `is:Tense=Past` | `cantamos` (presente), `cantó` (pretérito) |
+| `is:Mood=Ind` | todas las formas etiquetadas |
+
+Las formas de subjuntivo (`cantaras`), de futuro y condicional (`cantaré`) y de imperativo no llevan estos campos.
+
 ## Límites
 
-- No hay persona, tiempo ni modo.
+- Persona, tiempo y modo solo en verbos regulares, indicativo presente y pretérito. Sin subjuntivo, imperativo, futuro ni condicional, y sin verbos irregulares.
+- Las formas que coinciden con otra persona o modo, como `canta` (imperativo), siguen el presente.
 - No todos los nombres y adjetivos tienen género: queda vacío si vale para los dos (`artista`), si las listas se contradicen o si no lo dicen. `CORRECCIONES` solo cubre las palabras revisadas.
 - Las formas irregulares que figuran como entrada suelta no devuelven el infinitivo (`fuimos` da `st:fuimos`).
 - Se quedan sin etiqueta las listas que mezclan categorías: expresiones, frases, locuciones, nombres compuestos y aumentativos y diminutivos.

@@ -66,6 +66,24 @@ test("marcarAff: rasgos en G, D y S, plurales con género y sufijos vacíos", ()
     assert.throws(() => marcarAff(`${aff}SFX ③ Y 0\n`), /bandera/);
 });
 
+test("marcarAff: persona, tiempo y modo solo en presente y pretérito indicativo de verbos regulares", () => {
+    const aff = "SET UTF-8\nFLAG UTF-8\nSFX R Y 3\nSFX R ar áis ar\nSFX R ar é [^cguz]ar\nSFX R ar ó ar\n" +
+        "SFX E Y 5\nSFX E ar o ar\nSFX E ar e ar\nSFX E r s [ae]r\nSFX E r 0 [ae]r\nSFX R 0 as ar\n";
+    const lineas = marcarAff(aff).split("\n");
+    for (const esperada of [
+        "SFX R ar áis ar is:Person=2 is:Number=Plur is:Tense=Pres is:Mood=Ind",
+        "SFX R ar é [^cguz]ar is:Person=1 is:Number=Sing is:Tense=Past is:Mood=Ind",
+        "SFX R ar ó ar is:Person=3 is:Number=Sing is:Tense=Past is:Mood=Ind",
+        "SFX E ar o ar is:Person=1 is:Number=Sing is:Tense=Pres is:Mood=Ind",
+        "SFX E r s [ae]r is:Person=2 is:Number=Sing is:Tense=Pres is:Mood=Ind",
+        "SFX E r 0 [ae]r is:Person=3 is:Number=Sing is:Tense=Pres is:Mood=Ind",
+        "SFX E ar e ar",
+        "SFX R 0 as ar",
+    ]) {
+        assert.ok(lineas.includes(esperada), esperada);
+    }
+});
+
 test("empaquetar: el zip lleva el diccionario y el oxt además la extensión", async (t) => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "paquete-"));
     t.after(() => fs.rm(dir, { recursive: true, force: true }));

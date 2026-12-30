@@ -79,14 +79,37 @@ const flexionar = (entrada, listas) => {
     return `${palabra}/${propias}${base}${NECESITA_AFIJO}`;
 };
 
+// Persona, tiempo y modo solo en verbos regulares, indicativo presente y pretérito. Clave: bandera,
+// afijo y clase del infinitivo (ar, er, ir, o aei para [aei]r).
+// shortcut: "canta" es también imperativo 2.ª persona, y "cantamos" (pres. y pret. de -ar) comparte forma: se etiqueta el presente.
+const pres = (persona, numero) => ` is:Person=${persona} is:Number=${numero} is:Tense=Pres is:Mood=Ind`;
+const pret = (persona, numero) => ` is:Person=${persona} is:Number=${numero} is:Tense=Past is:Mood=Ind`;
+const VERBALES = {
+    "R áis ar": pres(2, "Plur"), "E s ae": pres(2, "Sing"), "E 0 ae": pres(3, "Sing"), "E n ae": pres(3, "Plur"),
+    "R mos aei": pres(1, "Plur"), "R éis er": pres(2, "Plur"), "R ís ir": pres(2, "Plur"),
+    "E o ar": pres(1, "Sing"), "E o er": pres(1, "Sing"), "E zo er": pres(1, "Sing"), "E jo er": pres(1, "Sing"),
+    "E o ir": pres(1, "Sing"), "E zo ir": pres(1, "Sing"), "E jo ir": pres(1, "Sing"), "E co ir": pres(1, "Sing"),
+    "E es ir": pres(2, "Sing"), "E e ir": pres(3, "Sing"), "E en ir": pres(3, "Plur"),
+    "R é ar": pret(1, "Sing"), "R ué ar": pret(1, "Sing"), "R üé ar": pret(1, "Sing"), "R qué ar": pret(1, "Sing"), "R cé ar": pret(1, "Sing"),
+    "R ste ar": pret(2, "Sing"), "R ste ir": pret(2, "Sing"), "R ó ar": pret(3, "Sing"), "R ó ir": pret(3, "Sing"), "R yó ir": pret(3, "Sing"),
+    "R steis ar": pret(2, "Plur"), "R steis ir": pret(2, "Plur"), "R ron ar": pret(3, "Plur"),
+    "R eron ir": pret(3, "Plur"), "R yeron ir": pret(3, "Plur"),
+    "R í er": pret(1, "Sing"), "R í ir": pret(1, "Sing"), "R iste er": pret(2, "Sing"), "R íste er": pret(2, "Sing"),
+    "R ió er": pret(3, "Sing"), "R yó er": pret(3, "Sing"), "R imos er": pret(1, "Plur"), "R ímos er": pret(1, "Plur"),
+    "R isteis er": pret(2, "Plur"), "R ísteis er": pret(2, "Plur"), "R ieron er": pret(3, "Plur"), "R yeron er": pret(3, "Plur"),
+};
+const claseDe = (condicion) => ({ "[aei]r": "aei", "[ae]r": "ae" })[condicion] ?? condicion.slice(-2);
+
 // Añade a las reglas G (femeninos), D (participios) y S (plurales) sus rasgos, y las banderas nuevas
 const marcarAff = (aff) => {
     comprobarLibres(aff);
     const plurales = [];
     const lineas = aff.split(/\r?\n/).map((linea) => {
         const [tipo, bandera, , anadido, condicion] = linea.split(/\s+/);
-        if (tipo !== "SFX" || !["G", "D", "S"].includes(bandera) || !condicion) return linea;
+        if (tipo !== "SFX" || !condicion) return linea;
         const sufijo = anadido.split("/")[0];
+        if (["R", "E"].includes(bandera)) return linea + (VERBALES[`${bandera} ${sufijo} ${claseDe(condicion)}`] ?? "");
+        if (!["G", "D", "S"].includes(bandera)) return linea;
         const numero = sufijo.endsWith("s") ? "Plur" : "Sing";
         if (bandera === "G") return linea + rasgos("Fem", numero);
         if (bandera === "D") return `${linea} is:VerbForm=Part${rasgos(/as?$/.test(sufijo) ? "Fem" : "Masc", numero)}`;
@@ -142,6 +165,8 @@ Bosio y mantenido por sus colaboradores. Cambios sobre el original:
   etiquetas universales (UPOS) de Universal Dependencies.
 - Se añaden género, número y participio (is:Gender, is:Number, is:VerbForm) donde las listas
   lo permiten, con una tabla de correcciones. Para ello cambian reglas y banderas del .aff.
+- Se añaden persona, número, tiempo y modo (is:Person, is:Number, is:Tense, is:Mood) al
+  presente y pretérito indicativo de los verbos regulares.
 
 Se distribuye, como el original, bajo GPL 3 o posterior, LGPL 3 o posterior o
 MPL 1.1 o posterior, a su elección. Ver LICENSE.md y la carpeta LICENSE.
