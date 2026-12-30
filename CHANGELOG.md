@@ -5,5 +5,6 @@
 Primera versión, a partir de rla-es v2.9.
 
 - Categoría gramatical (`po:`) en las entradas de `es_ES.dic` según su lista de origen, con las etiquetas universales (UPOS) de Universal Dependencies.
+- Género, número y participio (`is:Gender`, `is:Number`, `is:VerbForm`) en el análisis, con una tabla de correcciones para palabras como `mano`, `foto` o `mapa`.
 - Corregidos siete adverbios mal escritos de `noRAE/Adverbios.txt`.
 - Paquetes `.zip` (`.aff` y `.dic`) y `.oxt` para LibreOffice, con las licencias de rla-es.

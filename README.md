@@ -2,10 +2,11 @@
 
 Diccionario Hunspell de español de España (`es_ES`) con información para el análisis morfológico.
 
-Parte de [rla-es](https://github.com/sbosio/rla-es) v2.9, corrige siete adverbios mal escritos y añade la categoría gramatical (`po:`) a cada entrada según la lista de palabras de la que sale.
+Parte de [rla-es](https://github.com/sbosio/rla-es) v2.9, corrige siete adverbios mal escritos y añade la categoría gramatical (`po:`) a cada entrada según la lista de palabras de la que sale, y el género y el número a nombres y adjetivos.
 
 ```text
-casas        st:casa po:NOUN    st:casar po:VERB
+casas        st:casa po:NOUN is:Gender=Fem is:Number=Plur    st:casar po:VERB
+cantadas     st:cantar po:VERB is:VerbForm=Part is:Gender=Fem is:Number=Plur    st:cantada po:NOUN is:Gender=Fem is:Number=Plur
 rápidamente  st:rápidamente po:ADV
 tuvo         st:tener po:VERB
 ```
@@ -17,7 +18,7 @@ tuvo         st:tener po:VERB
 | `es_ES-morfologico-<versión>.zip` | `es_ES.aff` y `es_ES.dic`, para cualquier programa que use Hunspell |
 | `es_ES-morfologico-<versión>.oxt` | Extensión para LibreOffice (Herramientas > Extensiones > Añadir) |
 
-LibreOffice no muestra el análisis: la categoría la aprovechan los programas que llaman a Hunspell (`analyze`, `stem`). Si además tienes activo el diccionario `es_ES` de rla-es, LibreOffice puede consultar los dos y seguir aceptando las faltas corregidas aquí.
+LibreOffice no muestra el análisis: la categoría, el género y el número los aprovechan los programas que llaman a Hunspell (`analyze`, `stem`). Si además tienes activo el diccionario `es_ES` de rla-es, LibreOffice puede consultar los dos y seguir aceptando las faltas corregidas aquí.
 
 ## Categorías
 
@@ -39,9 +40,24 @@ Son las etiquetas universales ([UPOS](https://universaldependencies.org/u/pos/))
 
 Una entrada que está en varias listas lleva varias categorías.
 
+## Género y número
+
+Son rasgos de Universal Dependencies, en campos `is:`:
+
+| Campo | Cuándo |
+| --- | --- |
+| `is:Gender=Masc`, `is:Gender=Fem` | nombres, adjetivos y participios cuyo género se deduce |
+| `is:Number=Sing`, `is:Number=Plur` | entradas que admiten femenino o plural, y sus formas derivadas |
+| `is:VerbForm=Part` | participios regulares, analizados desde el verbo |
+
+El género sale de las listas de femeninos y masculinos y de las reglas de femenino de rla-es. La tabla `CORRECCIONES` de [tools/empaquetar.js](tools/empaquetar.js) fija el de palabras como `mano`, `foto` o `mapa`, que las listas no permiten deducir.
+
+Los rasgos van en las reglas del `.aff`, así que el paquete cambia las banderas de esas entradas: usa siempre `es_ES.aff` y `es_ES.dic` juntos. Las palabras que se aceptan son las mismas.
+
 ## Límites
 
-- No hay género, número, persona ni tiempo.
+- No hay persona, tiempo ni modo.
+- No todos los nombres y adjetivos tienen género: queda vacío si vale para los dos (`artista`), si las listas se contradicen o si no lo dicen. `CORRECCIONES` solo cubre las palabras revisadas.
 - Las formas irregulares que figuran como entrada suelta no devuelven el infinitivo (`fuimos` da `st:fuimos`).
 - Se quedan sin etiqueta las listas que mezclan categorías: expresiones, frases, locuciones, nombres compuestos y aumentativos y diminutivos.
 - Tampoco la llevan las contracciones (`al`, `del`), que en Universal Dependencies son dos palabras, ni las abreviaturas, que toman la categoría de la palabra entera.

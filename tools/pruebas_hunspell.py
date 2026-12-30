@@ -20,7 +20,17 @@ BIEN = ("casas niñas leones felices comieron cantábamos fuimos anduve satisfic
 MAL = "casass leónes felizes andé satisfací escribido haiga conducí madrid rapidamente atravez".split()
 # Datos que el análisis de cada palabra debe traer
 ANALISIS = {
-    "casas": "po:NOUN",
+    "casas": "po:NOUN is:Gender=Fem is:Number=Plur",
+    "niño": "is:Gender=Masc is:Number=Sing",
+    "niña": "is:Gender=Fem is:Number=Sing",
+    "niños": "is:Gender=Masc is:Number=Plur",
+    "niñas": "is:Gender=Fem is:Number=Plur",
+    "leones": "is:Gender=Masc is:Number=Plur",
+    "mano": "po:NOUN is:Gender=Fem is:Number=Sing",
+    "mapa": "po:NOUN is:Gender=Masc is:Number=Sing",
+    "fotos": "po:NOUN is:Gender=Fem is:Number=Plur",
+    "miércoles": "po:NOUN is:Gender=Masc",
+    "cantadas": "is:VerbForm=Part is:Gender=Fem is:Number=Plur",
     "rápidamente": "po:ADV",
     "fuimos": "po:VERB",
     "Zaragoza": "po:PROPN",

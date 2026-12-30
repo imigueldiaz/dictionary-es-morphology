@@ -4,7 +4,7 @@ const fs = require("node:fs/promises");
 const os = require("node:os");
 const path = require("node:path");
 const Zip = require("adm-zip");
-const { etiquetar, empaquetar } = require("./empaquetar");
+const { etiquetar, marcarAff, empaquetar } = require("./empaquetar");
 const { version } = require("../package.json");
 
 test("etiquetar: una po: por categoría, línea a línea, y sin etiqueta si la lista no la dice", () => {
@@ -18,16 +18,59 @@ test("etiquetar: una po: por categoría, línea a línea, y sin etiqueta si la l
     ];
     assert.equal(
         etiquetar("7\nalto/S\nvino/S\nvino\nAraba \njuntillas\npero\nporque\n", listas),
-        "7\nalto/S\tpo:ADJ po:NOUN\nvino/S\tpo:NOUN\nvino\tpo:VERB\nAraba\tpo:PROPN\njuntillas\n" +
+        "7\nalto/S③‡\tpo:ADJ po:NOUN\nvino/S③‡\tpo:NOUN\nvino\tpo:VERB\nAraba\tpo:PROPN\njuntillas\n" +
             "pero\tpo:CCONJ\nporque\tpo:SCONJ\n"
     );
+});
+
+test("etiquetar: género y número según la lista, la G y la tabla de correcciones", () => {
+    const listas = [
+        ["NombresFemeninos", "casa/S\nfoto/S\n"],
+        ["NombresMasculinos", "foto/S\nrey/GS\n"],
+        ["NombresComunes", "mano/S\nartista/S\nmiércoles\nnadie\n"],
+        ["Adjetivos", "niño/GS\n"],
+    ];
+    const [, ...entradas] = etiquetar(
+        "8\ncasa/S\nfoto/S\nrey/GS\nmano/S\nartista/S\nmiércoles\nnadie\nniño/GS\n",
+        listas
+    ).trim().split("\n");
+    assert.deepEqual(entradas.map((e) => e.split("\t")[0]), [
+        "casa/②⑤‡", // femenino: el plural pasa a la copia de S con género
+        "foto/②⑤‡", // las listas discrepan y decide la tabla
+        "rey/G①④‡",
+        "mano/②⑤‡", // nombre común en rla-es, femenino por la tabla
+        "artista/S③‡", // género común: solo número
+        "miércoles/⑥‡", // sin plural propio: solo género
+        "nadie", // ni género ni número: igual que antes
+        "niño/G①④‡",
+    ]);
+});
+
+test("marcarAff: rasgos en G, D y S, plurales con género y sufijos vacíos", () => {
+    const aff = "SET UTF-8\nFLAG UTF-8\nSFX S Y 1\nSFX S 0 s [aeo]\nSFX G Y 1\nSFX G o as o\n" +
+        "SFX D Y 1\nSFX D ar ada/S ar\n";
+    const lineas = marcarAff(aff).split("\n");
+    for (const esperada of [
+        "NEEDAFFIX ‡",
+        "SFX S 0 s [aeo] is:Number=Plur",
+        "SFX G o as o is:Gender=Fem is:Number=Plur",
+        "SFX D ar ada/S ar is:VerbForm=Part is:Gender=Fem is:Number=Sing",
+        "SFX ① 0 s [aeo] is:Gender=Masc is:Number=Plur",
+        "SFX ② 0 s [aeo] is:Gender=Fem is:Number=Plur",
+        "SFX ③ 0 0 . is:Number=Sing",
+        "SFX ⑥ 0 0 . is:Gender=Masc",
+    ]) {
+        assert.ok(lineas.includes(esperada), esperada);
+    }
+    assert.throws(() => marcarAff("SET UTF-8\n"), /FLAG UTF-8/);
+    assert.throws(() => marcarAff(`${aff}SFX ③ Y 0\n`), /bandera/);
 });
 
 test("empaquetar: el zip lleva el diccionario y el oxt además la extensión", async (t) => {
     const dir = await fs.mkdtemp(path.join(os.tmpdir(), "paquete-"));
     t.after(() => fs.rm(dir, { recursive: true, force: true }));
     const ficheros = {
-        "es_ES.aff": "SET UTF-8\n",
+        "es_ES.aff": "SET UTF-8\nFLAG UTF-8\n",
         "es_ES.dic": "1\ncasa/S\n",
         "palabras/noRAE/es_ES/NombresFemeninos.txt": "casa/S\n",
         "licencias/LICENSE.md": "licencias",
@@ -48,5 +91,5 @@ test("empaquetar: el zip lleva el diccionario y el oxt además la extensión", a
         nombres(abrir("oxt")),
         [...comunes, "META-INF/manifest.xml", "description.xml", "dictionaries.xcu"].sort()
     );
-    assert.equal(abrir("oxt").readAsText("es_ES.dic"), "1\ncasa/S\tpo:NOUN\n");
+    assert.equal(abrir("oxt").readAsText("es_ES.dic"), "1\ncasa/②⑤‡\tpo:NOUN\n");
 });
