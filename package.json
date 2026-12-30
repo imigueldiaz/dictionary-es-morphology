@@ -4,7 +4,7 @@
     "description": "EL objetivo es intentar crear un nuevo diccionario Hunspell español añadiendo la información para análisis morfológico.",
     "main": "./tools/addmorph.js",
     "scripts": {
-        "test": "echo \"Error: no test specified\" && exit 1"
+        "test": "node --test"
     },
     "repository": {
         "type": "git",
@@ -13,7 +13,6 @@
     "keywords": [
         "morphology",
         "hunspell",
-        "nodehun",
         "rla-es",
         "dictionary"
     ],
@@ -23,11 +22,7 @@
         "url": "https://github.com/imigueldiaz/dictionary-es-morphology/issues"
     },
     "homepage": "https://github.com/imigueldiaz/dictionary-es-morphology#readme",
-    "devDependencies": {
-        "nodehun": "^3.0.2"
-    },
     "dependencies": {
-        "adm-zip": "^0.6.1",
-        "rmfr": "^2.0.0"
+        "adm-zip": "^0.6.1"
     }
 }
