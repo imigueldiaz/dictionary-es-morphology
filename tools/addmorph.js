@@ -13,19 +13,47 @@ const SRCROOT = `rla-es-${TAG.slice(1)}/ortografia`;
 const URLOXT = `${REPOSITORY}/releases/download/${TAG}/${LOCALE}.oxt`;
 const URLSRC = `${REPOSITORY}/archive/refs/tags/${TAG}.zip`;
 
-// Las generales van a `destino` y las de LOCALE a `destino/LOCALE`: comparten nombres
+// Cada grupo va a `destino/<grupo>` y sus listas de LOCALE a `destino/<grupo>/LOCALE`: comparten nombres
 const extraerListas = (zip, destino) => {
-    const lista = new RegExp(`^${SRCROOT}/palabras/RAE/(l10n/${LOCALE}/)?[^/]+\\.txt$`);
+    const lista = new RegExp(`^${SRCROOT}/palabras/(RAE|noRAE|toponimos)/(l10n/${LOCALE}/)?[^/]+\\.txt$`);
     const carpetas = new Set();
     for (const entrada of zip.getEntries()) {
         const encaja = entrada.entryName.match(lista);
         if (!encaja) continue;
-        const carpeta = encaja[1] ? path.join(destino, LOCALE) : destino;
+        const carpeta = path.join(destino, encaja[1], encaja[2] ? LOCALE : "");
         zip.extractEntryTo(entrada, carpeta, false, true);
         carpetas.add(carpeta);
     }
-    if (carpetas.size < 2) throw new Error(`Faltan listas de palabras en ${TAG}.zip`);
+    // Tres grupos, cada uno con listas generales y de LOCALE
+    if (carpetas.size < 6) throw new Error(`Faltan listas de palabras en ${TAG}.zip`);
 };
+
+// Faltas que rla-es v2.9 trae en noRAE/Adverbios.txt. "" = la forma correcta ya está, se borra
+const CORRECCIONES = new Map([
+    ["caústicamente", "cáusticamente"],
+    ["enrredosamente", "enredosamente"],
+    ["exhuberantemente", "exuberantemente"],
+    ["futilmente", "fútilmente"],
+    ["ligítimamente", ""],
+    ["respetusamente", ""],
+    ["unicamente", ""],
+]);
+
+const corregir = (lineas) => lineas
+    .filter((linea) => CORRECCIONES.get(linea) !== "")
+    .map((linea) => CORRECCIONES.get(linea) ?? linea);
+
+// La primera línea de un .dic es el número de entradas: se recalcula
+const corregirDic = (texto) => {
+    const entradas = corregir(texto.split("\n").slice(1)).filter(Boolean);
+    return [entradas.length, ...entradas].join("\n") + "\n";
+};
+
+// Las listas de palabras conservan la cabecera y las líneas en blanco
+const corregirLista = (texto) => corregir(texto.split("\n")).join("\n");
+
+const corregirFichero = async(fichero, correccion) =>
+    fs.writeFile(fichero, correccion(await fs.readFile(fichero, "utf8")));
 
 const descargarFuentes = async() => {
     await fs.rm(WORK, { recursive: true, force: true });
@@ -37,9 +65,11 @@ const descargarFuentes = async() => {
     let zip = new Zip(path.join(WORK, `${LOCALE}.oxt`));
     zip.extractEntryTo(`${LOCALE}.aff`, WORK, true, true);
     zip.extractEntryTo(`${LOCALE}.dic`, WORK, true, true);
+    await corregirFichero(path.join(WORK, `${LOCALE}.dic`), corregirDic);
 
     zip = new Zip(path.join(WORK, `${TAG}.zip`));
     extraerListas(zip, path.join(WORK, "palabras"));
+    await corregirFichero(path.join(WORK, "palabras", "noRAE", "Adverbios.txt"), corregirLista);
 
     zip.extractEntryTo(
         `${SRCROOT}/afijos/l10n/${LOCALE}/afijos.txt`,
@@ -59,4 +89,4 @@ if (require.main === module) {
     descargarFuentes();
 }
 
-module.exports = { extraerListas };
+module.exports = { extraerListas, corregirDic, corregirLista };
